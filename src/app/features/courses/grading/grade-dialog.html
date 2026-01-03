@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>Grade Submission</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="gradeForm" class="grade-form">
+    <!-- Score -->
+    <mat-form-field class="full-width">
+      <mat-label>Score</mat-label>
+      <input matInput type="number" formControlName="score" [placeholder]="'Enter score (max: ' + data.maxScore + ')'" />
+      <mat-hint>Maximum score: {{ data.maxScore }} points</mat-hint>
+      @if (gradeForm.get('score')?.invalid && gradeForm.get('score')?.touched) {
+        <mat-error>{{ getErrorMessage('score') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Feedback -->
+    <mat-form-field class="full-width">
+      <mat-label>Feedback</mat-label>
+      <textarea matInput formControlName="feedback" placeholder="Provide feedback for the student" rows="6"></textarea>
+      <mat-hint>Help the student understand their performance</mat-hint>
+      @if (gradeForm.get('feedback')?.invalid && gradeForm.get('feedback')?.touched) {
+        <mat-error>{{ getErrorMessage('feedback') }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="loading()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="loading()">
+    @if (loading()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      Submit Grade
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit' : 'Create' }} Assignment</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="assignmentForm" class="assignment-form">
+    <!-- Title -->
+    <mat-form-field class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" placeholder="Enter assignment title" />
+      @if (assignmentForm.get('title')?.invalid && assignmentForm.get('title')?.touched) {
+        <mat-error>{{ getErrorMessage('title') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Description -->
+    <mat-form-field class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" placeholder="Enter assignment description" rows="4"></textarea>
+      @if (assignmentForm.get('description')?.invalid && assignmentForm.get('description')?.touched) {
+        <mat-error>{{ getErrorMessage('description') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Due Date -->
+    <mat-form-field class="full-width">
+      <mat-label>Due Date</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="dueDate" placeholder="Choose due date" />
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+      @if (assignmentForm.get('dueDate')?.invalid && assignmentForm.get('dueDate')?.touched) {
+        <mat-error>{{ getErrorMessage('dueDate') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Max Score -->
+    <mat-form-field class="full-width">
+      <mat-label>Max Score</mat-label>
+      <input matInput type="number" formControlName="maxScore" placeholder="Enter maximum score" />
+      @if (assignmentForm.get('maxScore')?.invalid && assignmentForm.get('maxScore')?.touched) {
+        <mat-error>{{ getErrorMessage('maxScore') }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="loading()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="loading()">
+    @if (loading()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      {{ isEditMode ? 'Update' : 'Create' }}
+    }
+  </button>
+</mat-dialog-actions>

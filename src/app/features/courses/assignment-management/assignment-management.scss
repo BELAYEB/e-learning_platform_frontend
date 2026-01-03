@@ -1,0 +1,68 @@
+.page-header {
+  margin-bottom: 24px;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.loading-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.assignments-table {
+  width: 100%;
+}
+
+.title-cell {
+  .description {
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    color: #666;
+  }
+}
+
+.date-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.overdue-chip {
+  background-color: #f44336 !important;
+  color: white !important;
+  font-size: 10px;
+  height: 20px;
+  min-height: 20px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 16px;
+  }
+}

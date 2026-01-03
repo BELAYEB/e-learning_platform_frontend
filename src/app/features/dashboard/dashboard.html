@@ -1,0 +1,405 @@
+<!-- Header Toolbar -->
+<mat-toolbar color="primary" class="dashboard-header">
+  <span class="header-title">
+    <mat-icon>school</mat-icon>
+    E-Learning Platform
+  </span>
+  <span class="spacer"></span>
+  <span class="user-info">
+    <mat-icon>person</mat-icon>
+    {{ user?.username }} ({{ user?.role }})
+  </span>
+  <button mat-icon-button [matMenuTriggerFor]="menu">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item (click)="loadDashboardData()">
+      <mat-icon>refresh</mat-icon>
+      <span>Refresh</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Logout</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<!-- Main Content -->
+<div class="dashboard-container">
+  <!-- Loading Spinner -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Loading dashboard...</p>
+    </div>
+  }
+
+  @if (!loading()) {
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h1>Welcome back, {{ user?.username }}!</h1>
+      <p class="subtitle">Here's what's happening with your learning platform today.</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      @if (isAdmin) {
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #3f51b5;">
+              <mat-icon>people</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().totalStudents }}</h2>
+              <p>Total Students</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #ff4081;">
+              <mat-icon>book</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().totalCourses }}</h2>
+              <p>Total Courses</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #4caf50;">
+              <mat-icon>assignment</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ users().length }}</h2>
+              <p>Total Users</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (isTutor) {
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #3f51b5;">
+              <mat-icon>book</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().totalCourses }}</h2>
+              <p>My Courses</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #ff4081;">
+              <mat-icon>assignment</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().totalAssignments }}</h2>
+              <p>Assignments</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #4caf50;">
+              <mat-icon>people</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>0</h2>
+              <p>Total Students</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (isStudent) {
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #3f51b5;">
+              <mat-icon>school</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().enrolledCourses }}</h2>
+              <p>Enrolled Courses</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #ff4081;">
+              <mat-icon>assignment</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>{{ stats().totalAssignments }}</h2>
+              <p>Assignments Due</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-icon" style="background-color: #4caf50;">
+              <mat-icon>grade</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h2>0</h2>
+              <p>Completed</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions-section">
+      @if (isAdmin) {
+        <button mat-raised-button color="primary" (click)="manageUsers()">
+          <mat-icon>people</mat-icon>
+          Manage Users
+        </button>
+        <button mat-raised-button color="accent" (click)="createCourse()">
+          <mat-icon>add</mat-icon>
+          Create Course
+        </button>
+      }
+
+      @if (isTutor) {
+        <button mat-raised-button color="primary" (click)="createCourse()">
+          <mat-icon>add</mat-icon>
+          Create New Course
+        </button>
+      }
+    </div>
+
+    <!-- Admin Dashboard -->
+    @if (isAdmin) {
+      <!-- Recent Users -->
+      <mat-card class="content-card">
+        <mat-card-header>
+          <mat-card-title>Recent Users</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (users().length > 0) {
+            <table mat-table [dataSource]="users().slice(0, 5)" class="data-table">
+              <ng-container matColumnDef="username">
+                <th mat-header-cell *matHeaderCellDef>Username</th>
+                <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef>Email</th>
+                <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="role">
+                <th mat-header-cell *matHeaderCellDef>Role</th>
+                <td mat-cell *matCellDef="let user">
+                  <mat-chip [style.background-color]="user.role === 'ADMIN' ? '#f44336' : user.role === 'TUTOR' ? '#ff9800' : '#4caf50'">
+                    {{ user.role }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="active">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let user">
+                  <mat-chip [style.background-color]="user.active ? '#4caf50' : '#9e9e9e'">
+                    {{ user.active ? 'Active' : 'Inactive' }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="['username', 'email', 'role', 'active']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['username', 'email', 'role', 'active'];"></tr>
+            </table>
+          } @else {
+            <p class="no-data">No users found</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- All Courses -->
+      <mat-card class="content-card">
+        <mat-card-header>
+          <mat-card-title>All Courses</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (courses().length > 0) {
+            <div class="courses-grid">
+              @for (course of courses().slice(0, 6); track course.id) {
+                <mat-card class="course-card" (click)="viewCourse(course.id)">
+                  <mat-card-header>
+                    <mat-card-title>{{ course.title }}</mat-card-title>
+                    <mat-card-subtitle>Tutor ID: {{ course.tutorId }} | Capacity: {{ course.capacity }}</mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p>{{ course.description }}</p>
+                  </mat-card-content>
+                  <mat-card-actions>
+                    <button mat-button color="primary">View Details</button>
+                  </mat-card-actions>
+                </mat-card>
+              }
+            </div>
+          } @else {
+            <p class="no-data">No courses available</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <!-- Tutor Dashboard -->
+    @if (isTutor) {
+      <!-- My Courses -->
+      <mat-card class="content-card">
+        <mat-card-header>
+          <mat-card-title>My Courses</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (courses().length > 0) {
+            <div class="courses-grid">
+              @for (course of courses(); track course.id) {
+                <mat-card class="course-card" (click)="viewCourse(course.id)">
+                  <mat-card-header>
+                    <mat-card-title>{{ course.title }}</mat-card-title>
+                    <mat-card-subtitle>Capacity: {{ course.enrolledCount || 0 }}/{{ course.capacity }}</mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p>{{ course.description }}</p>
+                  </mat-card-content>
+                  <mat-card-actions>
+                    <button mat-button color="primary">Manage Course</button>
+                  </mat-card-actions>
+                </mat-card>
+              }
+            </div>
+          } @else {
+            <p class="no-data">You haven't created any courses yet. Click "Create New Course" to get started!</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Recent Assignments -->
+      @if (assignments().length > 0) {
+        <mat-card class="content-card">
+          <mat-card-header>
+            <mat-card-title>Recent Assignments</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <table mat-table [dataSource]="assignments().slice(0, 5)" class="data-table">
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>Title</th>
+                <td mat-cell *matCellDef="let assignment">{{ assignment.title }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dueDate">
+                <th mat-header-cell *matHeaderCellDef>Due Date</th>
+                <td mat-cell *matCellDef="let assignment">{{ assignment.dueDate | date:'short' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let assignment">
+                  <button mat-icon-button color="primary" (click)="viewAssignment(assignment.id)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="['title', 'dueDate', 'actions']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['title', 'dueDate', 'actions'];"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+
+    <!-- Student Dashboard -->
+    @if (isStudent) {
+      <!-- Enrolled Courses -->
+      <mat-card class="content-card">
+        <mat-card-header>
+          <mat-card-title>My Enrolled Courses</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (courses().length > 0) {
+            <div class="courses-grid">
+              @for (course of courses(); track course.id) {
+                <mat-card class="course-card" (click)="viewCourse(course.id)">
+                  <mat-card-header>
+                    <mat-card-title>{{ course.title }}</mat-card-title>
+                    <mat-card-subtitle>Enrolled: {{ course.enrolledCount || 0 }}/{{ course.capacity }}</mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p>{{ course.description }}</p>
+                    <div class="progress-section">
+                      <span>Progress: 0%</span>
+                    </div>
+                  </mat-card-content>
+                  <mat-card-actions>
+                    <button mat-button color="primary">Continue Learning</button>
+                  </mat-card-actions>
+                </mat-card>
+              }
+            </div>
+          } @else {
+            <p class="no-data">You are not enrolled in any courses yet. Browse available courses to get started!</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Upcoming Assignments -->
+      @if (assignments().length > 0) {
+        <mat-card class="content-card">
+          <mat-card-header>
+            <mat-card-title>Upcoming Assignments</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <table mat-table [dataSource]="assignments().slice(0, 5)" class="data-table">
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>Assignment</th>
+                <td mat-cell *matCellDef="let assignment">{{ assignment.title }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dueDate">
+                <th mat-header-cell *matHeaderCellDef>Due Date</th>
+                <td mat-cell *matCellDef="let assignment">
+                  <span [class.overdue]="assignment.dueDate < getCurrentDate()">
+                    {{ assignment.dueDate | date:'short' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let assignment">
+                  <mat-chip style="background-color: #ff9800;">Pending</mat-chip>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let assignment">
+                  <button mat-raised-button color="primary" (click)="viewAssignment(assignment.id)">
+                    Submit
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="['title', 'dueDate', 'status', 'actions']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['title', 'dueDate', 'status', 'actions'];"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+  }
+</div>

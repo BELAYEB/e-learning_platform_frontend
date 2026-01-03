@@ -1,0 +1,92 @@
+.page-header {
+  margin-bottom: 24px;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.summary-card {
+  margin-bottom: 24px;
+}
+
+.summary-info {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 12px;
+    color: #666;
+  }
+
+  span {
+    font-size: 18px;
+    font-weight: bold;
+  }
+}
+
+.loading-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.submissions-table {
+  width: 100%;
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: #666;
+    font-size: 20px;
+  }
+}
+
+.graded-score {
+  font-weight: bold;
+  color: #4caf50;
+}
+
+.pending-chip {
+  background-color: #ff9800 !important;
+  color: white !important;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #666;
+  }
+}

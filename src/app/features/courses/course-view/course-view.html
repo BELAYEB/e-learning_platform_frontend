@@ -1,0 +1,202 @@
+<!-- Header Toolbar -->
+<mat-toolbar color="primary" class="page-header">
+  <button mat-icon-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="header-title">
+    <mat-icon>book</mat-icon>
+    Course Details
+  </span>
+  <span class="spacer"></span>
+  @if ((isTutor || isAdmin) && course()) {
+    <button mat-icon-button (click)="editCourse()">
+      <mat-icon>edit</mat-icon>
+    </button>
+  }
+</mat-toolbar>
+
+<!-- Main Content -->
+<div class="page-container">
+  <!-- Loading Spinner -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Loading course...</p>
+    </div>
+  }
+
+  @if (!loading() && course()) {
+    <!-- Course Header -->
+    <mat-card class="course-header-card">
+      <mat-card-content>
+        <h1>{{ course()!.title }}</h1>
+        <p class="course-description">{{ course()!.description }}</p>
+
+        <div class="course-info">
+          <div class="info-item">
+            <mat-icon>people</mat-icon>
+            <span>{{ course()!.enrolledCount || 0 }}/{{ course()!.capacity }} Students</span>
+          </div>
+          <div class="info-item">
+            <mat-icon>person</mat-icon>
+            <span>Tutor ID: {{ course()!.tutorId }}</span>
+          </div>
+        </div>
+
+        @if (isStudent && !isEnrolled()) {
+          <button mat-raised-button color="primary" class="enroll-button" (click)="enrollInCourse()">
+            <mat-icon>add</mat-icon>
+            Enroll in this Course
+          </button>
+        }
+
+        @if (isStudent && isEnrolled()) {
+          <mat-chip class="enrolled-chip" style="background-color: #4caf50;">
+            <mat-icon>check_circle</mat-icon>
+            Enrolled
+          </mat-chip>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tabs for Course Content -->
+    <mat-tab-group class="course-tabs">
+      <!-- Assignments Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>assignment</mat-icon>
+          Assignments ({{ assignments().length }})
+        </ng-template>
+
+        <div class="tab-content">
+          @if (isTutor || isAdmin) {
+            <div class="tab-actions">
+              <button mat-raised-button color="primary" (click)="manageAssignments()">
+                <mat-icon>add</mat-icon>
+                Manage Assignments
+              </button>
+            </div>
+          }
+
+          @if (assignments().length > 0) {
+            <div class="assignments-list">
+              @for (assignment of assignments(); track assignment.id) {
+                <mat-card class="assignment-card">
+                  <mat-card-header>
+                    <mat-card-title>{{ assignment.title }}</mat-card-title>
+                    <mat-card-subtitle>Due: {{ assignment.dueDate | date:'medium' }}</mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p>{{ assignment.description }}</p>
+                    <div class="assignment-info">
+                      <mat-chip>Max Score: {{ assignment.maxScore }}</mat-chip>
+                    </div>
+                  </mat-card-content>
+                  <mat-card-actions>
+                    @if (isStudent) {
+                      <button mat-raised-button color="primary" (click)="submitAssignment(assignment.id)">
+                        <mat-icon>upload</mat-icon>
+                        Submit
+                      </button>
+                    }
+                  </mat-card-actions>
+                </mat-card>
+              }
+            </div>
+          } @else {
+            <div class="no-data">
+              <mat-icon>assignment_outlined</mat-icon>
+              <p>No assignments available</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Materials Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>folder</mat-icon>
+          Materials ({{ materials().length }})
+        </ng-template>
+
+        <div class="tab-content">
+          @if (isTutor || isAdmin) {
+            <div class="tab-actions">
+              <button mat-raised-button color="primary" (click)="manageMaterials()">
+                <mat-icon>add</mat-icon>
+                Manage Materials
+              </button>
+            </div>
+          }
+
+          @if (materials().length > 0) {
+            <div class="materials-list">
+              @for (material of materials(); track material.id) {
+                <mat-card class="material-card">
+                  <mat-card-content>
+                    <div class="material-icon">
+                      <mat-icon>{{ material.storagePath.endsWith('.pdf') ? 'picture_as_pdf' : 'insert_drive_file' }}</mat-icon>
+                    </div>
+                    <div class="material-info">
+                      <h3>{{ material.title }}</h3>
+                      <p>{{ material.type }}</p>
+                    </div>
+                    <button mat-icon-button color="primary" (click)="downloadMaterial(material.id)">
+                      <mat-icon>download</mat-icon>
+                    </button>
+                  </mat-card-content>
+                </mat-card>
+              }
+            </div>
+          } @else {
+            <div class="no-data">
+              <mat-icon>folder_open</mat-icon>
+              <p>No materials available</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Course Info Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>info</mat-icon>
+          Course Info
+        </ng-template>
+
+        <div class="tab-content">
+          <mat-card>
+            <mat-card-content>
+              <h2>About This Course</h2>
+              <p class="course-full-description">{{ course()!.description }}</p>
+
+              <h3>Course Details</h3>
+              <table class="info-table">
+                <tr>
+                  <td><strong>Course ID:</strong></td>
+                  <td>{{ course()!.id }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Tutor ID:</strong></td>
+                  <td>{{ course()!.tutorId }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Capacity:</strong></td>
+                  <td>{{ course()!.capacity }} students</td>
+                </tr>
+                <tr>
+                  <td><strong>Enrolled:</strong></td>
+                  <td>{{ course()!.enrolledCount || 0 }} students</td>
+                </tr>
+                <tr>
+                  <td><strong>Availability:</strong></td>
+                  <td>{{ (course()!.enrolledCount || 0) < course()!.capacity ? 'Open' : 'Full' }}</td>
+                </tr>
+              </table>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

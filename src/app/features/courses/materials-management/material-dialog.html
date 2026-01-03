@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>Upload Material</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="materialForm" class="material-form">
+    <!-- Title -->
+    <mat-form-field class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" placeholder="Enter material title" />
+      @if (materialForm.get('title')?.invalid && materialForm.get('title')?.touched) {
+        <mat-error>{{ getErrorMessage('title') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Type -->
+    <mat-form-field class="full-width">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        @for (type of materialTypes; track type) {
+          <mat-option [value]="type">{{ type }}</mat-option>
+        }
+      </mat-select>
+      @if (materialForm.get('type')?.invalid && materialForm.get('type')?.touched) {
+        <mat-error>{{ getErrorMessage('type') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Storage Path / URL -->
+    <mat-form-field class="full-width">
+      <mat-label>File URL</mat-label>
+      <input matInput formControlName="storagePath" placeholder="Enter file URL (e.g., Google Drive link)" />
+      <mat-hint>Provide a link to the uploaded file</mat-hint>
+      @if (materialForm.get('storagePath')?.invalid && materialForm.get('storagePath')?.touched) {
+        <mat-error>{{ getErrorMessage('storagePath') }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="loading()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="loading()">
+    @if (loading()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      Upload
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,114 @@
+<!-- Header Toolbar -->
+<mat-toolbar color="primary" class="page-header">
+  <button mat-icon-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="header-title">
+    <mat-icon>people</mat-icon>
+    User Management
+  </span>
+  <span class="spacer"></span>
+  <button mat-raised-button color="accent" (click)="createUser()">
+    <mat-icon>person_add</mat-icon>
+    Add New User
+  </button>
+</mat-toolbar>
+
+<!-- Main Content -->
+<div class="page-container">
+  <!-- Loading Spinner -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Loading users...</p>
+    </div>
+  }
+
+  @if (!loading()) {
+    <!-- Users Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>All Users</mat-card-title>
+        <mat-card-subtitle>Total: {{ users().length }} users</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (users().length > 0) {
+          <table mat-table [dataSource]="users()" class="users-table">
+            <!-- ID Column -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>ID</th>
+              <td mat-cell *matCellDef="let user">{{ user.id }}</td>
+            </ng-container>
+
+            <!-- Username Column -->
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Username</th>
+              <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+            </ng-container>
+
+            <!-- Email Column -->
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Email</th>
+              <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+            </ng-container>
+
+            <!-- Role Column -->
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Role</th>
+              <td mat-cell *matCellDef="let user">
+                <mat-chip [style.background-color]="getRoleColor(user.role)">
+                  {{ user.role }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Active Column -->
+            <ng-container matColumnDef="active">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let user">
+                <mat-chip [style.background-color]="user.active ? '#4caf50' : '#9e9e9e'">
+                  {{ user.active ? 'Active' : 'Inactive' }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let user" class="actions-cell">
+                <button mat-icon-button color="primary" (click)="editUser(user)" matTooltip="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                @if (user.active) {
+                  <button mat-icon-button color="warn" (click)="deactivateUser(user.id)" matTooltip="Deactivate">
+                    <mat-icon>block</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button style="color: #4caf50;" (click)="activateUser(user.id)" matTooltip="Activate">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                }
+
+                <button mat-icon-button color="warn" (click)="deleteUser(user.id)" matTooltip="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        } @else {
+          <div class="no-data">
+            <mat-icon>people_outline</mat-icon>
+            <p>No users found</p>
+            <button mat-raised-button color="primary" (click)="createUser()">
+              Add First User
+            </button>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

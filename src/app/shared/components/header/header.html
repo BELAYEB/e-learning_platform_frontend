@@ -1,0 +1,78 @@
+<mat-toolbar color="primary" class="app-header">
+  <div class="header-container">
+    <!-- Logo/Brand -->
+    <div class="brand" routerLink="/dashboard">
+      <mat-icon>school</mat-icon>
+      <span class="brand-name">E-Learning Platform</span>
+    </div>
+
+    <!-- Navigation Menu -->
+    @if (currentUser()) {
+      <nav class="nav-menu">
+        <button mat-button routerLink="/dashboard" routerLinkActive="active">
+          <mat-icon>dashboard</mat-icon>
+          <span>Dashboard</span>
+        </button>
+
+        @if (isAdmin()) {
+          <button mat-button [matMenuTriggerFor]="adminMenu" routerLinkActive="active">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin</span>
+            <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #adminMenu="matMenu">
+            <button mat-menu-item routerLink="/admin/users">
+              <mat-icon>people</mat-icon>
+              <span>Manage Users</span>
+            </button>
+            <button mat-menu-item routerLink="/admin/courses/new">
+              <mat-icon>add</mat-icon>
+              <span>Create Course</span>
+            </button>
+          </mat-menu>
+        }
+
+        @if (isTutor()) {
+          <button mat-button [matMenuTriggerFor]="tutorMenu" routerLinkActive="active">
+            <mat-icon>school</mat-icon>
+            <span>My Courses</span>
+            <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #tutorMenu="matMenu">
+            <button mat-menu-item routerLink="/admin/courses/new">
+              <mat-icon>add</mat-icon>
+              <span>Create Course</span>
+            </button>
+          </mat-menu>
+        }
+      </nav>
+    }
+
+    <span class="spacer"></span>
+
+    <!-- User Menu -->
+    @if (currentUser()) {
+      <div class="user-section">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
+          <div class="user-avatar">{{ getUserInitials() }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ currentUser()!.username }}</span>
+            <span class="user-role">{{ currentUser()!.role }}</span>
+          </div>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item disabled>
+            <mat-icon>email</mat-icon>
+            <span>{{ currentUser()!.email }}</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </div>
+    }
+  </div>
+</mat-toolbar>

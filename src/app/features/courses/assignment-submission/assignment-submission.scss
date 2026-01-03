@@ -1,0 +1,105 @@
+.page-header {
+  margin-bottom: 24px;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.loading-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.assignment-card,
+.status-card,
+.submission-card {
+  margin-bottom: 24px;
+}
+
+.assignment-description {
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.assignment-info {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.overdue-chip,
+.late-chip {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    min-width: 120px;
+  }
+
+  .score {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4caf50;
+  }
+
+  .feedback {
+    margin: 8px 0 0 0;
+    padding: 12px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    line-height: 1.6;
+  }
+}
+
+.submission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.warning-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  color: #856404;
+
+  mat-icon {
+    color: #ffc107;
+  }
+}
+
+mat-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px;
+}

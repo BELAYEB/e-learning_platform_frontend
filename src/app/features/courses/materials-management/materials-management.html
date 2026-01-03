@@ -1,0 +1,86 @@
+<!-- Header Toolbar -->
+<mat-toolbar color="primary" class="page-header">
+  <button mat-icon-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="header-title">
+    <mat-icon>folder</mat-icon>
+    Materials Management
+  </span>
+  <span class="spacer"></span>
+  <button mat-raised-button (click)="createMaterial()">
+    <mat-icon>add</mat-icon>
+    Upload Material
+  </button>
+</mat-toolbar>
+
+<!-- Main Content -->
+<div class="page-container">
+  <!-- Materials Table -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Course Materials</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (loading()) {
+        <div class="loading-container">
+          <p>Loading materials...</p>
+        </div>
+      } @else if (materials().length > 0) {
+        <table mat-table [dataSource]="materials()" class="materials-table">
+          <!-- Title Column -->
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>Title</th>
+            <td mat-cell *matCellDef="let material">
+              <div class="title-cell">
+                <mat-icon>{{ getMaterialIcon(material.type) }}</mat-icon>
+                <strong>{{ material.title }}</strong>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let material">
+              <mat-chip>{{ material.type }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Storage Path Column -->
+          <ng-container matColumnDef="storagePath">
+            <th mat-header-cell *matHeaderCellDef>File</th>
+            <td mat-cell *matCellDef="let material">
+              <a [href]="material.storagePath" target="_blank" class="file-link">
+                <mat-icon>link</mat-icon>
+                View File
+              </a>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let material">
+              <button mat-icon-button color="warn" (click)="deleteMaterial(material.id)" matTooltip="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      } @else {
+        <div class="no-data">
+          <mat-icon>folder_outlined</mat-icon>
+          <p>No materials yet</p>
+          <button mat-raised-button color="primary" (click)="createMaterial()">
+            <mat-icon>add</mat-icon>
+            Upload First Material
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
